@@ -1,0 +1,16 @@
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+opencv-python
+tensorflow
+tensorflow-addons
+keras
+Pillow
+imutils
+tqdm
+jupyter
+notebook
+protobuf==3.20.*
+typing_extensions==4.7.1

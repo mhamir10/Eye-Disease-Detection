@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eye Disease Detection - Advanced Eye Disease Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Updated Navigation with Profile Button -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-eye"></i>
+                <span>VisionDx Suite</span>
+            </div>
+            <div class="nav-links">
+                <a href="#upload" class="nav-link">Analyze</a>
+                <a href="#reports" class="nav-link">Reports</a>
+                <a href="#about" class="nav-link">About</a>
+                {% if session.patient_id %}
+                <div class="user-menu">
+                    <div class="user-dropdown">
+                        <button class="user-btn">
+                            <i class="fas fa-user-circle"></i>
+                            {{ session.patient_name }}
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-content">
+                            <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                            <a href="{{ url_for('profile_page') }}"><i class="fas fa-user"></i> My Profile</a>
+                            <a href="{{ url_for('reports_page') }}"><i class="fas fa-file-medical-alt"></i> My Reports</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="auth-buttons">
+                    <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Sign Up</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+       
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">Advanced AI-Powered Eye Disease Detection</h1>
+                <p class="hero-description">
+                    Leveraging cutting-edge machine learning to provide accurate, 
+                    instant analysis of eye conditions including cataracts, glaucoma, 
+                    and diabetic retinopathy.
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-number">99%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">VGG 16</div>
+                        <div class="stat-label">AI Model</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">Instant</div>
+                        <div class="stat-label">Results</div>
+                    </div>
+                </div>
+                {% if not session.patient_id %}
+                <div class="hero-actions">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-large">
+                        <i class="fas fa-user-plus"></i>
+                        Get Started Free
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline btn-large">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Sign In
+                    </a>
+                </div>
+                {% else %}
+                <div class="hero-actions">
+                    <a href="#upload" class="btn btn-primary btn-large">
+                        <i class="fas fa-camera"></i>
+                        Analyze Image
+                    </a>
+                <div class="voice-control">
+        <button id="voiceToggle" class="btn-voice">
+            <i class="fas fa-microphone"></i>
+            Voice Control
+        </button>
+
+        <div id="voiceIndicator" class="voice-indicator">
+            <i class="fas fa-microphone"></i>
+        </div>
+    </div>    
+                    
+                    
+                </div>
+                {% endif %}
+            </div>
+            <div class="hero-visual">
+                <div class="visual-card">
+                    <div class="ai-brain">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="visual-text">
+                        <h3>Deep Learning Analysis</h3>
+                        <p>Multiple neural networks working together</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload" class="upload-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Upload Eye Image for Analysis</h2>
+                <p>Get instant AI-powered analysis of eye conditions</p>
+            </div>
+
+            <div class="upload-container">
+                <div class="upload-card">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <h3>Drag & Drop Your Image</h3>
+                        <p>Supported formats: PNG, JPG, JPEG, BMP</p>
+                        <p class="upload-note">Max file size: 10MB</p>
+                        <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.bmp" class="file-input">
+                        <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-folder-open"></i>
+                            Choose File
+                        </button>
+                    </div>
+
+                    <div class="preview-container">
+                        <img id="imagePreview" class="image-preview" alt="Image Preview">
+                        <div class="preview-overlay" id="previewOverlay">
+                            <i class="fas fa-eye"></i>
+                            <p>Image Preview</p>
+                        </div>
+                    </div>
+
+                    <div class="upload-actions">
+                        <button class="btn btn-analyze" id="analyzeBtn" onclick="analyzeImage()" disabled>
+                            <i class="fas fa-search"></i>
+                            Analyze Image
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearImage()">
+                            <i class="fas fa-times"></i>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading Animation -->
+                <div class="loading-container" id="loading">
+                    <div class="loading-animation">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-dots">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                    </div>
+                    <h3>Analyzing Image</h3>
+                    <p>Our AI models are processing your image...</p>
+                    <div class="loading-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section class="results-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Analysis Results</h2>
+                <p>Comprehensive AI analysis from multiple models</p>
+            </div>
+
+            <div id="resultsContainer" class="results-container">
+                <!-- Results will be populated here dynamically -->
+            </div>
+
+            <div id="noResults" class="no-results">
+                <div class="no-results-content">
+                    <i class="fas fa-microscope"></i>
+                    <h3>No Analysis Yet</h3>
+                    <p>Upload an eye image to see detailed analysis results</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reports Section -->
+    <section id="reports" class="reports-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Previous Reports</h2>
+                <p>Access your historical analysis reports</p>
+            </div>
+
+            <div class="reports-actions">
+                <button class="btn btn-primary" onclick="loadReports()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh Reports
+                </button>
+            </div>
+
+            <div class="reports-grid" id="reportsList">
+                <!-- Reports will be populated here dynamically -->
+            </div>
+
+            <div id="noReports" class="no-reports">
+                <i class="fas fa-file-medical-alt"></i>
+                <h3>No Reports Yet</h3>
+                <p>Your analysis reports will appear here</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>About EyeSight AI</h2>
+                <p>Advanced technology for better eye health</p>
+            </div>
+
+            <div class="about-grid">
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>AI-Powered Analysis</h3>
+                    <p>Multiple deep learning models working in ensemble for highest accuracy</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure & Private</h3>
+                    <p>Your data is processed securely and never stored without permission</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Instant Results</h3>
+                    <p>Get comprehensive analysis results in seconds, not days</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h3>Medical Insights</h3>
+                    <p>Detailed recommendations based on AI analysis results</p>
+                </div>
+            </div>
+        </div>
+    </section>
+     <div style="text-align: center; margin: 30px 0;">
+        <button id="mapToggleBtn" class="map-toggle-btn">
+            <i class="fas fa-map-marked-alt"></i> Find Eye Hospitals
+        </button>
+    </div>
+
+    <!-- Move the map modal OUTSIDE the button and place it before the footer -->
+    <div id="mapModal" class="map-modal">
+        <div class="map-modal-content">
+            <div class="map-modal-header">
+                <h2>Eye Hospitals in Bangladesh</h2>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="map-controls">
+                <button id="locateUser" class="control-btn">
+                    <i class="fas fa-location-arrow"></i> My Location
+                </button>
+                <button id="refreshHospitals" class="control-btn">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <div class="search-box">
+                    <input type="text" id="hospitalSearch" placeholder="Search hospitals...">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+            <div id="mapContainer">
+                <div id="hospitalMap"></div>
+            </div>
+            <div class="hospital-list">
+                <h3>Nearby Eye Hospitals</h3>
+                <div id="hospitalList"></div>
+            </div>
+        </div>
+    </div>
+
+<div class="nav-links">
+    <div class="voice-control">
+        <button id="voiceToggle" class="btn-voice">
+            <i class="fas fa-microphone"></i>
+            Voice Control
+        </button>
+        <div id="voiceIndicator" class="voice-indicator">
+            <i class="fas fa-microphone"></i>
+        </div>
+    </div>
+</div>
+
+
+    
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="nav-logo">
+                        <i class="fas fa-eye"></i>
+                        <span>VisionDx Suite</span>
+                    </div>
+                    <p>Advanced AI-powered eye disease detection system</p>
+                </div>
+                <div class="footer-links">
+                    <a href="#upload" class="footer-link">Analyze</a>
+                    <a href="#reports" class="footer-link">Reports</a>
+                    <a href="#about" class="footer-link">About</a>
+                    {% if session.patient_id %}
+                    <a href="{{ url_for('profile_page') }}" class="footer-link">Profile</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 VisionDx Suite. For research and educational purposes.</p>
+            </div>
+        </div>
+    </footer>
+    
+
+    <!-- Message Container -->
+    <div id="messageContainer" class="message-container"></div>
+
+        <!-- Report Detail Modal (shared with reports page) -->
+        <div id="reportModal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close-modal" onclick="document.getElementById('reportModal').style.display='none'">&times;</span>
+                <div id="reportModalBody">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EyeSight AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-eye"></i>
+                <span>VisionDx Suite</span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="nav-link active">Dashboard</a>
+                <a href="{{ url_for('analyze_page') }}" class="nav-link">Analyze</a>
+                <a href="{{ url_for('reports_page') }}" class="nav-link">Reports</a>
+                <a href="{{ url_for('profile_page') }}" class="nav-link">Profile</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Hero -->
+    <section class="dashboard-hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Welcome back, {{ patient_name }}! 👋</h1>
+                <p>Ready to analyze your eye health with AI-powered technology</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ total_reports }}</h3>
+                        <p>Total Analyses</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Instant</h3>
+                        <p>Results</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>99%</h3>
+                        <p>Accuracy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="actions-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Quick Actions</h2>
+                <p>Get started with your eye health analysis</p>
+            </div>
+            <div class="actions-grid">
+                <div class="action-card" onclick="location.href='{{ url_for('analyze_page') }}'">
+                    <div class="action-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h3>Analyze New Image</h3>
+                    <p>Upload and analyze a new eye image with our AI system</p>
+                    <button class="btn btn-primary">Start Analysis</button>
+                </div>
+                <div class="action-card" onclick="location.href='{{ url_for('reports_page') }}'">
+                    <div class="action-icon">
+                        <i class="fas fa-file-medical-alt"></i>
+                    </div>
+                    <h3>View Reports</h3>
+                    <p>Check your previous analysis reports and history</p>
+                    <button class="btn btn-secondary">View Reports</button>
+                </div>
+                <div class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h3>Health Tips</h3>
+                    <p>Learn about eye health maintenance and prevention</p>
+                    <button class="btn btn-secondary">Learn More</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Reports -->
+    <section class="recent-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Recent Analyses</h2>
+                <p>Your latest eye analysis reports</p>
+            </div>
+            {% if reports %}
+            <div class="reports-grid">
+                {% for report in reports %}
+                <div class="report-card">
+                    <div class="report-header">
+                        <h4>Analysis #{{ report.id }}</h4>
+                        <span class="confidence-badge" style="background: {{ 'var(--success)' if report.confidence > 80 else 'var(--warning)' if report.confidence > 60 else 'var(--danger)' }}">
+                            {{ report.confidence }}% Confidence
+                        </span>
+                    </div>
+                    <div class="report-content">
+                        <p><strong>Condition:</strong> {{ report.prediction.replace('_', ' ').title() }}</p>
+                        <p><strong>Date:</strong> {{ report.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    </div>
+                    <div class="report-actions">
+                        <button class="btn btn-outline" onclick="viewReport({{ report.id }})">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-reports">
+                <i class="fas fa-file-medical-alt"></i>
+                <h3>No Analysis Yet</h3>
+                <p>You haven't analyzed any images yet. Start your first analysis!</p>
+                <a href="{{ url_for('analyze_page') }}" class="btn btn-primary">
+                    <i class="fas fa-camera"></i> Analyze First Image
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="nav-logo">
+                        <i class="fas fa-eye"></i>
+                        <span>VisionDx Suite</span>
+                    </div>
+                    <p>Advanced AI-powered eye disease detection system</p>
+                </div>
+                <div class="footer-links">
+                    <a href="{{ url_for('dashboard') }}" class="footer-link">Dashboard</a>
+                    <a href="{{ url_for('analyze_page') }}" class="footer-link">Analyze</a>
+                    <a href="{{ url_for('reports_page') }}" class="footer-link">Reports</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 VisionDx Suite. For research and educational purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Message Container -->
+    <div id="messageContainer" class="message-container"></div>
+
+    <script>
+        function viewReport(reportId) {
+            window.location.href = `/api/reports/${reportId}`;
+        }
+    </script>
+</body>
+</html>

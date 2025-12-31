@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Profile - Eye Disease Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-eye"></i>
+                <span>VisionDx Suite</span>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                <a href="{{ url_for('analyze_page') }}" class="nav-link">Analyze</a>
+                <a href="{{ url_for('reports_page') }}" class="nav-link">Reports</a>
+                <a href="{{ url_for('profile_page') }}" class="nav-link active">Profile</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Profile Header -->
+    <section class="profile-hero">
+        <div class="container">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <div class="avatar-circle">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <h1 id="profileName">
+    {% if profile and profile.first_name and profile.last_name %}
+        {{ profile.first_name }} {{ profile.last_name }}
+    {% else %}
+        Your Profile
+    {% endif %}
+</h1>
+                    <p id="profileEmail">
+    {% if profile and profile.email %}
+        {{ profile.email }}
+    {% else %}
+        No email set
+    {% endif %}
+</p>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <strong>Member Since:</strong> 
+                            <span>2024</span>
+                        </div>
+                        <div class="stat">
+                            <strong>Profile Status:</strong> 
+                            <span id="profileStatus">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Medical Profile Sections -->
+    <section class="profile-content">
+        <div class="container">
+            <div class="profile-grid">
+                <!-- Left Column -->
+                <div class="profile-column">
+                    <!-- Personal Information -->
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-user"></i> Personal Information</h3>
+                            <button class="btn-edit" onclick="toggleEdit('personalInfo')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                        <div class="card-content">
+                            <form id="personalInfoForm">
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <label>First Name</label>
+                                        <p id="displayFirstName">{{ profile.first_name if profile.first_name else 'Not set' }}</p>
+                                        <input type="text" id="editFirstName" name="first_name" class="edit-input" 
+                                               value="{{ profile.first_name if profile.first_name else '' }}" 
+                                               placeholder="Enter first name" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Last Name</label>
+                                        <p id="displayLastName">{{ profile.last_name if profile.last_name else 'Not set' }}</p>
+                                        <input type="text" id="editLastName" name="last_name" class="edit-input" 
+                                               value="{{ profile.last_name if profile.last_name else '' }}" 
+                                               placeholder="Enter last name" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Email</label>
+                                        <p id="displayEmail">{{ profile.email if profile.email else 'Not set' }}</p>
+                                        <input type="email" id="editEmail" name="email" class="edit-input" 
+                                               value="{{ profile.email if profile.email else '' }}" 
+                                               placeholder="Enter email" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Phone</label>
+                                        <p id="displayPhone">{{ profile.phone if profile.phone else 'Not set' }}</p>
+                                        <input type="tel" id="editPhone" name="phone" class="edit-input" 
+                                               value="{{ profile.phone if profile.phone else '' }}" 
+                                               placeholder="Enter phone number" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Date of Birth</label>
+                                        <p id="displayDOB">{{ profile.date_of_birth if profile.date_of_birth else 'Not set' }}</p>
+                                        <input type="date" id="editDOB" name="date_of_birth" class="edit-input" 
+                                               value="{{ profile.date_of_birth if profile.date_of_birth else '' }}" 
+                                               style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Gender</label>
+                                        <p id="displayGender">{{ profile.gender if profile.gender else 'Not set' }}</p>
+                                        <select id="editGender" name="gender" class="edit-input" style="display: none;">
+                                            <option value="">Select Gender</option>
+                                            <option value="male" {% if profile.gender == 'male' %}selected{% endif %}>Male</option>
+                                            <option value="female" {% if profile.gender == 'female' %}selected{% endif %}>Female</option>
+                                            <option value="other" {% if profile.gender == 'other' %}selected{% endif %}>Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Blood Type</label>
+                                        <p id="displayBloodType">{{ profile.blood_type if profile.blood_type else 'Not set' }}</p>
+                                        <select id="editBloodType" name="blood_type" class="edit-input" style="display: none;">
+                                            <option value="">Select Blood Type</option>
+                                            <option value="A+" {% if profile.blood_type == 'A+' %}selected{% endif %}>A+</option>
+                                            <option value="A-" {% if profile.blood_type == 'A-' %}selected{% endif %}>A-</option>
+                                            <option value="B+" {% if profile.blood_type == 'B+' %}selected{% endif %}>B+</option>
+                                            <option value="B-" {% if profile.blood_type == 'B-' %}selected{% endif %}>B-</option>
+                                            <option value="AB+" {% if profile.blood_type == 'AB+' %}selected{% endif %}>AB+</option>
+                                            <option value="AB-" {% if profile.blood_type == 'AB-' %}selected{% endif %}>AB-</option>
+                                            <option value="O+" {% if profile.blood_type == 'O+' %}selected{% endif %}>O+</option>
+                                            <option value="O-" {% if profile.blood_type == 'O-' %}selected{% endif %}>O-</option>
+                                        </select>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Address</label>
+                                        <p id="displayAddress">{{ profile.address if profile.address else 'Not set' }}</p>
+                                        <textarea id="editAddress" name="address" class="edit-input" 
+                                                  placeholder="Enter your address" 
+                                                  style="display: none;">{{ profile.address if profile.address else '' }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-actions" id="personalInfoActions" style="display: none;">
+                                    <button type="button" class="btn btn-primary" onclick="savePersonalInfo()">Save Changes</button>
+                                    <button type="button" class="btn btn-secondary" onclick="toggleEdit('personalInfo')">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Emergency Contact -->
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-phone-emergency"></i> Emergency Contact</h3>
+                            <button class="btn-edit" onclick="toggleEdit('emergencyContact')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                        <div class="card-content">
+                            <form id="emergencyContactForm">
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <label>Contact Name</label>
+                                        <p id="displayEmergencyName">{{ profile.emergency_contact_name if profile.emergency_contact_name else 'Not set' }}</p>
+                                        <input type="text" id="editEmergencyName" name="emergency_contact_name" class="edit-input" 
+                                               value="{{ profile.emergency_contact_name if profile.emergency_contact_name else '' }}" 
+                                               placeholder="Enter contact name" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Relationship</label>
+                                        <p id="displayEmergencyRelationship">{{ profile.emergency_contact_relationship if profile.emergency_contact_relationship else 'Not set' }}</p>
+                                        <input type="text" id="editEmergencyRelationship" name="emergency_contact_relationship" class="edit-input" 
+                                               value="{{ profile.emergency_contact_relationship if profile.emergency_contact_relationship else '' }}" 
+                                               placeholder="Enter relationship" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Phone</label>
+                                        <p id="displayEmergencyPhone">{{ profile.emergency_contact_phone if profile.emergency_contact_phone else 'Not set' }}</p>
+                                        <input type="tel" id="editEmergencyPhone" name="emergency_contact_phone" class="edit-input" 
+                                               value="{{ profile.emergency_contact_phone if profile.emergency_contact_phone else '' }}" 
+                                               placeholder="Enter emergency phone" style="display: none;">
+                                    </div>
+                                </div>
+                                <div class="edit-actions" id="emergencyContactActions" style="display: none;">
+                                    <button type="button" class="btn btn-primary" onclick="saveEmergencyContact()">Save Changes</button>
+                                    <button type="button" class="btn btn-secondary" onclick="toggleEdit('emergencyContact')">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="profile-column">
+                    <!-- Medical History -->
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Medical History</h3>
+                            <button class="btn-edit" onclick="toggleEdit('medicalHistory')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                        <div class="card-content">
+                            <div id="medicalHistoryDisplay">
+                                <!-- Conditions will be loaded here dynamically -->
+                            </div>
+                            <div id="medicalHistoryEdit" style="display: none;">
+                                <!-- Edit form will be loaded here -->
+                            </div>
+                            <div class="edit-actions" id="medicalHistoryActions" style="display: none;">
+                                <button type="button" class="btn btn-primary" onclick="saveMedicalHistory()">Save Changes</button>
+                                <button type="button" class="btn btn-secondary" onclick="toggleEdit('medicalHistory')">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Eye Health Information -->
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-eye"></i> Eye Health Information</h3>
+                            <button class="btn-edit" onclick="toggleEdit('eyeHealth')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                        <div class="card-content">
+                            <form id="eyeHealthForm">
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <label>Last Eye Exam</label>
+                                        <p id="displayLastEyeExam">
+                                            {% if profile.eye_health and profile.eye_health.last_eye_exam %}
+                                                {{ profile.eye_health.last_eye_exam }}
+                                            {% else %}
+                                                Not set
+                                            {% endif %}
+                                        </p>
+                                        <input type="date" id="editLastEyeExam" name="last_eye_exam" class="edit-input" 
+                                               value="{% if profile.eye_health and profile.eye_health.last_eye_exam %}{{ profile.eye_health.last_eye_exam }}{% endif %}" 
+                                               style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Vision (Right Eye)</label>
+                                        <p id="displayVisionRight">
+                                            {% if profile.eye_health and profile.eye_health.vision_prescription_right %}
+                                                {{ profile.eye_health.vision_prescription_right }}
+                                            {% else %}
+                                                Not set
+                                            {% endif %}
+                                        </p>
+                                        <input type="text" id="editVisionRight" name="vision_prescription_right" class="edit-input" 
+                                               value="{% if profile.eye_health and profile.eye_health.vision_prescription_right %}{{ profile.eye_health.vision_prescription_right }}{% endif %}" 
+                                               placeholder="e.g., -2.50" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Vision (Left Eye)</label>
+                                        <p id="displayVisionLeft">
+                                            {% if profile.eye_health and profile.eye_health.vision_prescription_left %}
+                                                {{ profile.eye_health.vision_prescription_left }}
+                                            {% else %}
+                                                Not set
+                                            {% endif %}
+                                        </p>
+                                        <input type="text" id="editVisionLeft" name="vision_prescription_left" class="edit-input" 
+                                               value="{% if profile.eye_health and profile.eye_health.vision_prescription_left %}{{ profile.eye_health.vision_prescription_left }}{% endif %}" 
+                                               placeholder="e.g., -2.25" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Wears Glasses</label>
+                                        <p id="displayWearsGlasses">
+                                            {% if profile.eye_health and profile.eye_health.wears_glasses %}
+                                                Yes
+                                            {% else %}
+                                                No
+                                            {% endif %}
+                                        </p>
+                                        <select id="editWearsGlasses" name="wears_glasses" class="edit-input" style="display: none;">
+                                            <option value="false">No</option>
+                                            <option value="true" {% if profile.eye_health and profile.eye_health.wears_glasses %}selected{% endif %}>Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Wears Contacts</label>
+                                        <p id="displayWearsContacts">
+                                            {% if profile.eye_health and profile.eye_health.wears_contacts %}
+                                                Yes
+                                            {% else %}
+                                                No
+                                            {% endif %}
+                                        </p>
+                                        <select id="editWearsContacts" name="wears_contacts" class="edit-input" style="display: none;">
+                                            <option value="false">No</option>
+                                            <option value="true" {% if profile.eye_health and profile.eye_health.wears_contacts %}selected{% endif %}>Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Family History</label>
+                                        <p id="displayFamilyHistory">
+                                            {% if profile.eye_health and profile.eye_health.family_history %}
+                                                {{ profile.eye_health.family_history }}
+                                            {% else %}
+                                                Not set
+                                            {% endif %}
+                                        </p>
+                                        <textarea id="editFamilyHistory" name="family_history" class="edit-input" 
+                                                  placeholder="Enter family eye health history" 
+                                                  style="display: none;">{% if profile.eye_health and profile.eye_health.family_history %}{{ profile.eye_health.family_history }}{% endif %}</textarea>
+                                    </div>
+                                </div>
+                                <div class="edit-actions" id="eyeHealthActions" style="display: none;">
+                                    <button type="button" class="btn btn-primary" onclick="saveEyeHealth()">Save Changes</button>
+                                    <button type="button" class="btn btn-secondary" onclick="toggleEdit('eyeHealth')">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Insurance Information -->
+                    <div class="profile-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-file-medical"></i> Insurance Information</h3>
+                            <button class="btn-edit" onclick="toggleEdit('insuranceInfo')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                        <div class="card-content">
+                            <form id="insuranceInfoForm">
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <label>Insurance Provider</label>
+                                        <p id="displayInsuranceProvider">{{ profile.insurance_provider if profile.insurance_provider else 'Not set' }}</p>
+                                        <input type="text" id="editInsuranceProvider" name="insurance_provider" class="edit-input" 
+                                               value="{{ profile.insurance_provider if profile.insurance_provider else '' }}" 
+                                               placeholder="Enter insurance provider" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Policy Number</label>
+                                        <p id="displayPolicyNumber">{{ profile.insurance_policy_number if profile.insurance_policy_number else 'Not set' }}</p>
+                                        <input type="text" id="editPolicyNumber" name="insurance_policy_number" class="edit-input" 
+                                               value="{{ profile.insurance_policy_number if profile.insurance_policy_number else '' }}" 
+                                               placeholder="Enter policy number" style="display: none;">
+                                    </div>
+                                    <div class="info-item">
+                                        <label>Group Number</label>
+                                        <p id="displayGroupNumber">{{ profile.insurance_group_number if profile.insurance_group_number else 'Not set' }}</p>
+                                        <input type="text" id="editGroupNumber" name="insurance_group_number" class="edit-input" 
+                                               value="{{ profile.insurance_group_number if profile.insurance_group_number else '' }}" 
+                                               placeholder="Enter group number" style="display: none;">
+                                    </div>
+                                </div>
+                                <div class="edit-actions" id="insuranceInfoActions" style="display: none;">
+                                    <button type="button" class="btn btn-primary" onclick="saveInsuranceInfo()">Save Changes</button>
+                                    <button type="button" class="btn btn-secondary" onclick="toggleEdit('insuranceInfo')">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="nav-logo">
+                        <i class="fas fa-eye"></i>
+                        <span>VisionDx Suite</span>
+                    </div>
+                    <p>Advanced AI-powered eye disease detection system</p>
+                </div>
+                <div class="footer-links">
+                    <a href="{{ url_for('dashboard') }}" class="footer-link">Dashboard</a>
+                    <a href="{{ url_for('analyze_page') }}" class="footer-link">Analyze</a>
+                    <a href="{{ url_for('reports_page') }}" class="footer-link">Reports</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 VisionDx Suite. For research and educational purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Message Container -->
+    <div id="messageContainer" class="message-container"></div>
+
+    <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+</body>
+</html>
